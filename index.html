@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Caudal UTA - Ingeniería HVAC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+  <!-- Header -->
+  <header class="bg-slate-950 border-b border-slate-800 px-4 py-4 shadow-md">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-sky-600/20 border border-sky-500/40 flex items-center justify-center text-sky-400 font-bold text-lg">
+          UTA
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">Cálculo de Caudal en Ventiladores UTA</h1>
+          <p class="text-xs text-slate-400">Medición en tobera / anillo de aspiración por Factor K y Velocidad</p>
+        </div>
+      </div>
+      <div class="text-xs text-slate-400 bg-slate-900 px-3 py-1.5 rounded-md border border-slate-800 font-mono">
+        Q = K · √ΔP &nbsp;|&nbsp; ΔP = ½ · ρ · v²
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+    
+    <!-- Left Column: Inputs -->
+    <section class="lg:col-span-6 space-y-5">
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-5 shadow-lg space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400">1. Parámetros del Ventilador</h2>
+          <span class="text-xs text-slate-400">Configuración</span>
+        </div>
+
+        <!-- Equipo / Tag -->
+        <div>
+          <label for="tagInput" class="block text-xs font-medium text-slate-300 mb-1">Identificación Equipo / UTA (Opcional)</label>
+          <input id="tagInput" type="text" placeholder="Ej. UTA-01 Impulsión"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <!-- Factor K & Cantidad -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="factorK" class="block text-xs font-medium text-slate-300 mb-1">
+              Factor K del ventilador <span class="text-slate-400 font-normal">(m³/h / √Pa)</span>
+            </label>
+            <input id="factorK" type="number" step="any" min="0" value="150"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-base font-mono text-white focus:outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label for="fanCount" class="block text-xs font-medium text-slate-300 mb-1">
+              Nº Ventiladores
+            </label>
+            <input id="fanCount" type="number" step="1" min="1" value="1"
+              class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-base font-mono text-white focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <!-- Presets K -->
+        <div>
+          <span class="block text-xs text-slate-400 mb-1.5">Valores K típicos de referencia rápida:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setK(76)" class="px-2.5 py-1 text-xs rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono">K=76 (Ø250)</button>
+            <button type="button" onclick="setK(115)" class="px-2.5 py-1 text-xs rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono">K=115 (Ø315)</button>
+            <button type="button" onclick="setK(185)" class="px-2.5 py-1 text-xs rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono">K=185 (Ø400)</button>
+            <button type="button" onclick="setK(290)" class="px-2.5 py-1 text-xs rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono">K=290 (Ø500)</button>
+            <button type="button" onclick="setK(420)" class="px-2.5 py-1 text-xs rounded bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-300 font-mono">K=420 (Ø630)</button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-700 pt-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-sky-400 mb-3">2. Medición en Campo</h2>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Velocidad m/s -->
+            <div class="bg-slate-900/90 p-3.5 rounded-lg border border-sky-500/40">
+              <label for="velocityInput" class="block text-xs font-semibold text-sky-300 mb-1">
+                Velocidad del aire (v) [m/s]
+              </label>
+              <input id="velocityInput" type="number" step="0.01" min="0" value="12.5"
+                class="w-full bg-slate-950 border border-slate-700 rounded-md px-3 py-2 text-lg font-mono font-bold text-white focus:outline-none focus:border-sky-400" />
+              <p class="text-[11px] text-slate-400 mt-1">Anemómetro / Tubo Pitot</p>
+            </div>
+
+            <!-- Presión Diferencial Pa -->
+            <div class="bg-slate-900/90 p-3.5 rounded-lg border border-slate-700">
+              <label for="dpInput" class="block text-xs font-semibold text-slate-300 mb-1">
+                Presión diferencial (ΔP) [Pa]
+              </label>
+              <input id="dpInput" type="number" step="0.1" min="0" value="93.75"
+                class="w-full bg-slate-950 border border-slate-700 rounded-md px-3 py-2 text-lg font-mono font-bold text-emerald-400 focus:outline-none focus:border-emerald-400" />
+              <p class="text-[11px] text-slate-400 mt-1">Calculada o lectura manómetro</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Densidad del aire -->
+        <div class="bg-slate-900/50 rounded-lg p-3 border border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <label for="densityInput" class="text-xs font-medium text-slate-300">Densidad del aire (ρ) [kg/m³]</label>
+            <p class="text-[11px] text-slate-400">Estándar a 20 °C y nivel del mar: 1,20 kg/m³</p>
+          </div>
+          <input id="densityInput" type="number" step="0.01" min="0.5" max="1.6" value="1.20"
+            class="w-28 bg-slate-950 border border-slate-700 rounded-md px-2.5 py-1.5 text-sm font-mono text-right text-white focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Results & Log -->
+    <section class="lg:col-span-6 space-y-5">
+      <!-- Main Result Card -->
+      <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-sky-500/40 rounded-xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Caudal Total Calculado</span>
+          <span id="perFanBadge" class="hidden text-xs bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded font-mono"></span>
+        </div>
+
+        <div class="flex items-baseline gap-2 my-2">
+          <span id="resM3h" class="text-4xl sm:text-5xl font-extrabold font-mono text-white tracking-tight">1.452</span>
+          <span class="text-lg font-medium text-slate-400">m³/h</span>
+        </div>
+
+        <!-- Secondary Units Grid -->
+        <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-700/80">
+          <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
+            <div class="text-[11px] text-slate-400">Caudal (m³/s)</div>
+            <div id="resM3s" class="text-base font-bold font-mono text-slate-200 mt-0.5">0,403</div>
+          </div>
+          <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
+            <div class="text-[11px] text-slate-400">Caudal (l/s)</div>
+            <div id="resLs" class="text-base font-bold font-mono text-slate-200 mt-0.5">403,4</div>
+          </div>
+          <div class="bg-slate-950/60 p-2.5 rounded-lg border border-slate-800">
+            <div class="text-[11px] text-slate-400">Caudal (CFM)</div>
+            <div id="resCfm" class="text-base font-bold font-mono text-slate-200 mt-0.5">855</div>
+          </div>
+        </div>
+
+        <!-- Formula Breakdown -->
+        <div class="mt-4 bg-slate-950/80 rounded-lg p-3 border border-slate-800 text-xs font-mono text-slate-300 space-y-1">
+          <div id="formulaStep1">1. ΔP = 0,5 × 1,20 × (12,50)² = 93,75 Pa</div>
+          <div id="formulaStep2">2. Q = 150 × √93,75 = 1.452,37 m³/h</div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button type="button" onclick="saveMeasurement()"
+            class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-medium text-sm py-2.5 px-4 rounded-lg transition shadow">
+            + Registrar Lectura
+          </button>
+          <button type="button" onclick="exportCSV()"
+            class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium text-sm py-2.5 px-4 rounded-lg transition border border-slate-600">
+            Exportar CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="bg-slate-800/70 border border-slate-700/80 rounded-xl p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Protocolo de Mediciones</h3>
+          <button type="button" onclick="clearHistory()" class="text-xs text-rose-400 hover:text-rose-300">Limpiar</button>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-2 pr-2">Equipo</th>
+                <th class="py-2 px-2">K</th>
+                <th class="py-2 px-2">v (m/s)</th>
+                <th class="py-2 px-2">ΔP (Pa)</th>
+                <th class="py-2 pl-2 text-right">Q (m³/h)</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody" class="divide-y divide-slate-800 font-mono">
+              <tr>
+                <td colspan="5" class="py-4 text-center text-slate-500 font-sans">No hay lecturas registradas todavía.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-800/60">
+    Herramienta de cálculo técnico HVAC · Puesta en marcha y equilibrado de UTA
+  </footer>
+
+  <script>
+    const factorKInput = document.getElementById('factorK');
+    const fanCountInput = document.getElementById('fanCount');
+    const velocityInput = document.getElementById('velocityInput');
+    const dpInput = document.getElementById('dpInput');
+    const densityInput = document.getElementById('densityInput');
+    const tagInput = document.getElementById('tagInput');
+
+    const resM3h = document.getElementById('resM3h');
+    const resM3s = document.getElementById('resM3s');
+    const resLs = document.getElementById('resLs');
+    const resCfm = document.getElementById('resCfm');
+    const perFanBadge = document.getElementById('perFanBadge');
+    const formulaStep1 = document.getElementById('formulaStep1');
+    const formulaStep2 = document.getElementById('formulaStep2');
+    const historyBody = document.getElementById('historyBody');
+
+    let measurements = JSON.parse(localStorage.getItem('uta_measurements') || '[]');
+
+    function formatNum(num, decimals = 2) {
+      return num.toLocaleString('es-ES', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function setK(val) {
+      factorKInput.value = val;
+      calculateFromVelocity();
+    }
+
+    function calculateFromVelocity() {
+      const k = parseFloat(factorKInput.value) || 0;
+      const n = Math.max(1, parseInt(fanCountInput.value) || 1);
+      const v = parseFloat(velocityInput.value) || 0;
+      const rho = parseFloat(densityInput.value) || 1.2;
+
+      const dp = 0.5 * rho * v * v;
+      dpInput.value = dp.toFixed(2);
+
+      updateOutputs(k, n, v, dp, rho);
+    }
+
+    function calculateFromDp() {
+      const k = parseFloat(factorKInput.value) || 0;
+      const n = Math.max(1, parseInt(fanCountInput.value) || 1);
+      const dp = parseFloat(dpInput.value) || 0;
+      const rho = parseFloat(densityInput.value) || 1.2;
+
+      const v = rho > 0 ? Math.sqrt((2 * dp) / rho) : 0;
+      velocityInput.value = v.toFixed(2);
+
+      updateOutputs(k, n, v, dp, rho);
+    }
+
+    function updateOutputs(k, n, v, dp, rho) {
+      const qSingle = k * Math.sqrt(dp);
+      const qTotal = qSingle * n;
+
+      const qM3s = qTotal / 3600;
+      const qLs = qTotal / 3.6;
+      const qCfm = qTotal * 0.588578;
+
+      resM3h.textContent = formatNum(qTotal, 0);
+      resM3s.textContent = formatNum(qM3s, 3);
+      resLs.textContent = formatNum(qLs, 1);
+      resCfm.textContent = formatNum(qCfm, 0);
+
+      if (n > 1) {
+        perFanBadge.textContent = `${n} vent. × ${formatNum(qSingle, 0)} m³/h`;
+        perFanBadge.classList.remove('hidden');
+      } else {
+        perFanBadge.classList.add('hidden');
+      }
+
+      formulaStep1.textContent = `1. ΔP = 0,5 × ${formatNum(rho, 2)} × (${formatNum(v, 2)})² = ${formatNum(dp, 2)} Pa`;
+      formulaStep2.textContent = n > 1
+        ? `2. Q = ${n} × (${formatNum(k, 1)} × √${formatNum(dp, 2)}) = ${formatNum(qTotal, 2)} m³/h`
+        : `2. Q = ${formatNum(k, 1)} × √${formatNum(dp, 2)} = ${formatNum(qTotal, 2)} m³/h`;
+    }
+
+    function saveMeasurement() {
+      const k = parseFloat(factorKInput.value) || 0;
+      const n = Math.max(1, parseInt(fanCountInput.value) || 1);
+      const v = parseFloat(velocityInput.value) || 0;
+      const dp = parseFloat(dpInput.value) || 0;
+      const qTotal = k * Math.sqrt(dp) * n;
+      const tag = tagInput.value.trim() || `UTA-${measurements.length + 1}`;
+      const now = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+      measurements.unshift({
+        time: now,
+        tag,
+        k,
+        n,
+        v: v.toFixed(2),
+        dp: dp.toFixed(1),
+        q: Math.round(qTotal)
+      });
+
+      localStorage.setItem('uta_measurements', JSON.stringify(measurements));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (measurements.length === 0) {
+        historyBody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-slate-500 font-sans">No hay lecturas registradas todavía.</td></tr>';
+        return;
+      }
+
+      historyBody.innerHTML = measurements.map(m => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="py-2 pr-2 font-sans text-slate-200">${m.tag} <span class="text-[10px] text-slate-500">${m.time}</span></td>
+          <td class="py-2 px-2 text-slate-300">${m.k}${m.n > 1 ? ` (×${m.n})` : ''}</td>
+          <td class="py-2 px-2 text-sky-300">${m.v}</td>
+          <td class="py-2 px-2 text-emerald-400">${m.dp}</td>
+          <td class="py-2 pl-2 text-right font-bold text-white">${m.q.toLocaleString('es-ES')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearHistory() {
+      measurements = [];
+      localStorage.removeItem('uta_measurements');
+      renderHistory();
+    }
+
+    function exportCSV() {
+      if (measurements.length === 0) {
+        alert('Registra al menos una lectura antes de exportar.');
+        return;
+      }
+      const headers = ['Hora', 'Equipo', 'Factor_K', 'Num_Ventiladores', 'Velocidad_m_s', 'Presion_Pa', 'Caudal_m3_h'];
+      const rows = measurements.map(m => [m.time, `"${m.tag}"`, m.k, m.n, m.v, m.dp, m.q].join(';'));
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(';'), ...rows].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `mediciones_caudal_uta_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    factorKInput.addEventListener('input', calculateFromVelocity);
+    fanCountInput.addEventListener('input', calculateFromVelocity);
+    densityInput.addEventListener('input', calculateFromVelocity);
+    velocityInput.addEventListener('input', calculateFromVelocity);
+    dpInput.addEventListener('input', calculateFromDp);
+
+    // Init
+    calculateFromVelocity();
+    renderHistory();
+  </script>
+</body>
+</html>

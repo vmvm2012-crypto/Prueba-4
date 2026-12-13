@@ -1,0 +1,10 @@
+CALCULADORA DE CAUDAL EN VENTILADORES UTA
+=========================================
+
+Archivos incluidos en este paquete:
+1. index.html    -> Aplicación completa (HTML + CSS + JavaScript en un solo archivo).
+2. manifest.json -> Configuración para instalarla como aplicación web (PWA) en móvil.
+
+Cómo usarla:
+- En PC: Haz doble clic en 'index.html' para abrirla directamente en cualquier navegador (no requiere conexión a internet salvo para cargar los estilos iniciales, o funciona 100% offline).
+- En móvil (iPhone / Android): Sube ambos archivos a un hosting gratuito (como GitHub Pages, Netlify o Vercel) o ábrelo en el navegador y selecciona "Añadir a pantalla de inicio" para tenerla como app nativa.

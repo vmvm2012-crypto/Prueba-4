@@ -1,0 +1,10 @@
+{
+  "name": "Calculadora de Caudal UTA",
+  "short_name": "Caudal UTA",
+  "description": "Cálculo de caudal en ventiladores de UTA mediante Factor K y velocidad del aire.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "orientation": "portrait"
+}
